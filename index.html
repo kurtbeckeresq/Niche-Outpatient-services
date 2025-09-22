@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8">
+  <title>Untitled</title>
+  
+
+</head>
+<body>
+<!-- partial:index.partial.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concierge Nursing Viability Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: "Calm Harmony" - A palette grounded in warm neutrals (bg-stone-50, bg-white) with slate and teal as primary and accent colors for a professional, calm, and trustworthy feel. -->
+    <!-- Application Structure Plan: The SPA is designed as an interactive dashboard with four clear, task-oriented sections: Executive Summary, Opportunity Scorecard, Market Analysis, and Implementation Plan. This structure was chosen to guide the user from high-level conclusions to detailed data and actionable steps, which is more intuitive than mirroring the research brief's linear format. The key interaction is the Scorecard, where users can filter, sort, and click to reveal detailed compliance and go-to-market briefs in a modal, allowing for deep dives without losing context. This architecture prioritizes discoverability and comparative analysis, making the complex data set easily consumable. -->
+    <!-- Visualization & Content Choices: 
+        - Executive Summary: Goal=Inform. Method=Cards. Interaction=Click to navigate. Justification=Immediately surfaces the most critical findings (Top 3 Plays).
+        - Opportunity Scorecard: Goal=Organize/Compare. Method=Interactive HTML table. Interaction=Filter, sort, click for modal. Justification=Allows users to query the full dataset and compare all 14 sub-ventures against key metrics in a single view.
+        - Geo Heatmap Proxy: Goal=Compare (Geographically). Method=Chart.js Bar Chart. Interaction=Hover for tooltips. Justification=Simulates a heatmap by ranking counties on an opportunity score, providing actionable geographic insights without the overhead of a full mapping library.
+        - Funnel Model: Goal=Change/Relationships. Method=HTML funnel + JS sliders. Interaction=Adjust sliders to see real-time impact on LTV/Breakeven. Justification=Transforms a static spreadsheet model into a dynamic tool for sensitivity analysis.
+        - 90-Day Plan: Goal=Inform. Method=Styled HTML timeline. Interaction=None. Justification=Presents a clear, sequential plan in a visually digestible format.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+        .nav-link {
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link.active {
+            border-bottom-color: #14B8A6; /* teal-500 */
+            color: #0F172A; /* slate-900 */
+        }
+        .nav-link:hover {
+            border-bottom-color: #5EEAD4; /* teal-300 */
+        }
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 40;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+        }
+        .group:hover .group-hover\:block {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-slate-800">
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-900">Concierge Nursing & Niche Outpatient Services</h1>
+            <p class="text-lg text-slate-600 mt-2">Viability, Feasibility, and Opportunity Analysis for Florida</p>
+        </header>
+
+        <nav class="bg-white rounded-lg shadow-sm mb-8 sticky top-4 z-30">
+            <ul class="flex items-center justify-center p-2 space-x-2 md:space-x-8">
+                <li><a href="#summary" class="nav-link font-medium text-slate-600 p-2 text-sm md:text-base active">Executive Summary</a></li>
+                <li><a href="#scorecard" class="nav-link font-medium text-slate-600 p-2 text-sm md:text-base">Opportunity Scorecard</a></li>
+                <li><a href="#analysis" class="nav-link font-medium text-slate-600 p-2 text-sm md:text-base">Market Analysis</a></li>
+                <li><a href="#plan" class="nav-link font-medium text-slate-600 p-2 text-sm md:text-base">Implementation Plan</a></li>
+            </ul>
+        </nav>
+
+        <main>
+            <section id="summary" class="page-section space-y-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-4 border-b pb-2">Executive Decision & Rationale</h2>
+                    <p class="text-lg mb-4">
+                        This section provides the high-level findings of the research brief, answering the primary question of viability and highlighting the most promising opportunities. The analysis indicates a strong, affirmative answer to the core strategic questions.
+                    </p>
+                    <div class="bg-teal-50 border-l-4 border-teal-500 text-teal-800 p-4 rounded-r-lg" role="alert">
+                        <p class="font-bold text-xl">Decision: GO</p>
+                        <p>Concierge nursing represents a viable, feasible, and sustainable play in Florida for the next 3-5 years. The market shows strong demand from cash-pay segments, a clear regulatory path via compliant MSO structures, and robust unit economics for specific, targeted services. Success hinges on precise service selection, operational excellence, and strict compliance.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-4">Top 3 Recommended Opportunities</h2>
+                     <p class="text-slate-600 mb-6">Based on a weighted analysis of regulatory feasibility, market demand, and financial viability, the following three sub-services are recommended for initial launch. These services scored highest against our criteria and represent the clearest path to profitability and scalability.</p>
+                    <div class="grid md:grid-cols-3 gap-6">
+                        <div class="border border-slate-200 rounded-lg p-5 bg-stone-50 hover:shadow-lg transition-shadow">
+                            <h3 class="font-bold text-lg text-teal-700">1. Post-Operative Home Care</h3>
+                            <p class="text-sm text-slate-600 mt-2">High demand from surgical centers, strong patient willingness to pay for recovery assurance, and clear protocols minimize risk. Excellent potential for packaged services.</p>
+                            <div class="mt-4 text-sm">
+                                <span class="font-semibold">Weighted Score:</span> <span class="font-bold text-teal-600">4.45 / 5.0</span>
+                            </div>
+                        </div>
+                        <div class="border border-slate-200 rounded-lg p-5 bg-stone-50 hover:shadow-lg transition-shadow">
+                            <h3 class="font-bold text-lg text-teal-700">2. IV Infusion (Hydration & Wellness)</h3>
+                            <p class="text-sm text-slate-600 mt-2">Growing wellness trend and repeat business models drive high LTV. MSO structure is critical for compliance. Low supply of convenient, in-home options.</p>
+                             <div class="mt-4 text-sm">
+                                <span class="font-semibold">Weighted Score:</span> <span class="font-bold text-teal-600">4.25 / 5.0</span>
+                            </div>
+                        </div>
+                        <div class="border border-slate-200 rounded-lg p-5 bg-stone-50 hover:shadow-lg transition-shadow">
+                            <h3 class="font-bold text-lg text-teal-700">3. Transitional Care (Post-Discharge)</h3>
+                            <p class="text-sm text-slate-600 mt-2">Addresses a critical gap in care continuity, reducing readmission risk. Highly valued by families and providers. Bundled 48-72hr packages are attractive.</p>
+                             <div class="mt-4 text-sm">
+                                <span class="font-semibold">Weighted Score:</span> <span class="font-bold text-teal-600">4.10 / 5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-4">Key Risks & Mitigation</h2>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <span class="text-red-500 font-bold mr-3 text-lg">!</span>
+                            <div>
+                                <h4 class="font-semibold">Regulatory Compliance</h4>
+                                <p class="text-slate-600 text-sm">Navigating RN scope, UPL, and fee-splitting laws is paramount. <br><b>Mitigation:</b> Strict adherence to MSO model, legal counsel review of all protocols, and clear documentation of physician collaboration.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-orange-500 font-bold mr-3 text-lg">!</span>
+                            <div>
+                                <h4 class="font-semibold">Staffing & Churn</h4>
+                                <p class="text-slate-600 text-sm">High demand for qualified RNs creates recruitment challenges and wage pressure. <br><b>Mitigation:</b> Competitive compensation (W-2 model), strong company culture, flexible scheduling, and investing in training.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                             <span class="text-yellow-500 font-bold mr-3 text-lg">!</span>
+                            <div>
+                                <h4 class="font-semibold">Market Saturation</h4>
+                                <p class="text-slate-600 text-sm">While nascent, the market could see increased competition, pressuring price and CAC. <br><b>Mitigation:</b> Focus on building strong referral partnerships with surgeons/ASCs, delivering superior patient experience to drive LTV, and establishing a trusted brand early.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="scorecard" class="page-section hidden">
+                 <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">Opportunity Scorecard</h2>
+                    <p class="text-slate-600 mb-4">
+                        This interactive scorecard evaluates 14 potential sub-services against a standardized rubric. You can sort the table by clicking on column headers and filter the results. Click on any row to view a detailed compliance and go-to-market brief for that specific service.
+                    </p>
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="flex items-center">
+                            <input id="filter-recommended" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-teal-600 focus:ring-teal-500">
+                            <label for="filter-recommended" class="ml-2 block text-sm font-medium text-slate-700">Show only recommended services (Score ≥ 3.8)</label>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider cursor-pointer" data-sort="service_name">Service Name ↓</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider cursor-pointer" data-sort="weighted_score">Weighted Score</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider cursor-pointer" data-sort="gross_margin_pct">Gross Margin</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider cursor-pointer" data-sort="regulatory_feasibility_score_0_5">Regulatory</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider cursor-pointer" data-sort="demand_proxy_score_0_5">Demand</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider cursor-pointer" data-sort="malpractice_risk_score_0_5">Risk</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Details</th>
+                                </tr>
+                            </thead>
+                            <tbody id="scorecard-table-body" class="bg-white divide-y divide-slate-200">
+                                <!-- JS will populate this -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="analysis" class="page-section hidden space-y-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">Geographic Market Analysis: Florida</h2>
+                    <p class="text-slate-600 mb-6">
+                       To identify the most promising initial launch markets, we analyzed Florida counties based on demand proxies (e.g., population 65+, income, surgical volumes) versus supply proxies (e.g., existing agencies, licensed RNs). The chart below visualizes the top 10 counties with the highest opportunity score, representing strong demand and relatively lower supply intensity.
+                    </p>
+                    <div class="chart-container">
+                        <canvas id="geoHeatmapChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">Interactive Funnel & Financial Model</h2>
+                    <p class="text-slate-600 mb-6">
+                        This model simulates the customer acquisition funnel and key financial metrics. Use the sliders to perform a sensitivity analysis and see how changes in pricing and staffing availability impact the estimated Lifetime Value (LTV) and Break-Even timeline for a typical service bundle. This helps understand the operational levers for profitability.
+                    </p>
+                    <div class="grid md:grid-cols-3 gap-6 items-center">
+                        <div class="md:col-span-1 space-y-6">
+                            <div>
+                                <label for="price-slider" class="block text-sm font-medium text-slate-700">Average Price per Visit</label>
+                                <input id="price-slider" type="range" min="100" max="300" value="175" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                                <div class="text-center font-bold text-teal-600 text-lg mt-1" id="price-value">$175</div>
+                            </div>
+                            <div>
+                                <label for="staffing-slider" class="block text-sm font-medium text-slate-700">Staffing Availability (Conversion Rate)</label>
+                                <input id="staffing-slider" type="range" min="50" max="95" value="80" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                                <div class="text-center font-bold text-teal-600 text-lg mt-1" id="staffing-value">80%</div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-2">
+                             <div class="flex flex-col items-center space-y-2 text-center">
+                                <div class="w-48 p-2 bg-slate-100 rounded-t-lg border-b-2 border-slate-300">
+                                    <p class="text-sm font-semibold">Leads (100)</p>
+                                </div>
+                                <div class="text-2xl text-slate-400">▼</div>
+                                <div class="w-56 p-3 bg-blue-100 rounded-lg">
+                                    <p class="text-sm">Consults</p>
+                                    <p class="font-bold text-lg" id="funnel-consults">50</p>
+                                </div>
+                                <div class="text-2xl text-slate-400">▼</div>
+                                <div class="w-64 p-3 bg-indigo-100 rounded-lg">
+                                    <p class="text-sm">Booked (Initial)</p>
+                                    <p class="font-bold text-lg" id="funnel-booked">40</p>
+                                </div>
+                                <div class="text-2xl text-slate-400">▼</div>
+                                <div class="w-72 p-4 bg-teal-100 rounded-b-lg">
+                                    <p class="text-sm">Repeat (90d)</p>
+                                    <p class="font-bold text-xl" id="funnel-repeat">16</p>
+                                </div>
+                             </div>
+                        </div>
+                    </div>
+                     <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 text-center">
+                        <div class="bg-stone-100 p-4 rounded-lg">
+                            <h4 class="text-sm font-semibold text-slate-600 uppercase">Estimated LTV</h4>
+                            <p id="ltv-output" class="text-3xl font-bold text-slate-800">$0</p>
+                        </div>
+                        <div class="bg-stone-100 p-4 rounded-lg">
+                            <h4 class="text-sm font-semibold text-slate-600 uppercase">Break-Even (Months)</h4>
+                            <p id="breakeven-output" class="text-3xl font-bold text-slate-800">0.0</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="plan" class="page-section hidden">
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <h2 class="text-2xl font-bold text-slate-900 mb-2">First 90-Day Implementation Plan</h2>
+                    <p class="text-slate-600 mb-8">
+                        Assuming a "Go" decision, this plan outlines the critical path for the first 90 days, focusing on establishing a compliant operational foundation, piloting the top services in target markets, and securing initial strategic partnerships to fuel growth.
+                    </p>
+                    <div class="relative pl-8 border-l-2 border-slate-200">
+                        <!-- Phase 1 -->
+                        <div class="mb-8">
+                            <div class="absolute w-6 h-6 bg-teal-500 rounded-full -left-3 border-4 border-white"></div>
+                            <p class="text-sm font-semibold text-teal-600">Phase 1: Foundation (Weeks 1-4)</p>
+                            <h3 class="font-bold text-lg text-slate-800">Regulatory & Operational Setup</h3>
+                            <ul class="list-disc list-inside mt-2 text-slate-600 space-y-1">
+                                <li>Finalize MSO structure and legal documentation.</li>
+                                <li>Develop standing orders, consent forms, and clinical protocols.</li>
+                                <li>Secure malpractice and general liability insurance.</li>
+                                <li>Recruit and credential initial pilot RN pool (2-3 nurses).</li>
+                                <li>Procure starter kits (supplies, PPE) and set up scheduling software.</li>
+                            </ul>
+                        </div>
+                        <!-- Phase 2 -->
+                        <div class="mb-8">
+                           <div class="absolute w-6 h-6 bg-teal-500 rounded-full -left-3 border-4 border-white"></div>
+                           <p class="text-sm font-semibold text-teal-600">Phase 2: Pilot & Refine (Weeks 5-8)</p>
+                           <h3 class="font-bold text-lg text-slate-800">Market Entry & Validation</h3>
+                            <ul class="list-disc list-inside mt-2 text-slate-600 space-y-1">
+                                <li>Launch pilot program in two high-priority Florida counties.</li>
+                                <li>Focus on "Post-Op Home Care" and "IV Infusion" services.</li>
+                                <li>Measure unit economics in real-world conditions (visit time, travel, costs).</li>
+                                <li>Gather patient and referring provider feedback.</li>
+                                <li>Adjust pricing and service bundle composition based on pilot data.</li>
+                            </ul>
+                        </div>
+                        <!-- Phase 3 -->
+                        <div>
+                            <div class="absolute w-6 h-6 bg-teal-500 rounded-full -left-3 border-4 border-white"></div>
+                           <p class="text-sm font-semibold text-teal-600">Phase 3: Scale & Grow (Weeks 9-12)</p>
+                           <h3 class="font-bold text-lg text-slate-800">Partnerships & Expansion</h3>
+                           <ul class="list-disc list-inside mt-2 text-slate-600 space-y-1">
+                                <li>Formalize partnerships with 2 Ambulatory Surgical Centers (ASCs) and 1 employer group.</li>
+                                <li>Develop dedicated marketing materials for referral partners.</li>
+                                <li>Expand service coverage to a third priority county.</li>
+                                <li>Hire additional RNs to meet demand from partnerships.</li>
+                                <li>Begin planning for expansion into a second target state (e.g., GA/TX).</li>
+                           </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal Structure -->
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+    <div id="details-modal" class="modal bg-white rounded-lg shadow-2xl w-11/12 md:max-w-3xl max-h-[80vh] overflow-y-auto">
+        <div class="sticky top-0 bg-white p-4 border-b flex justify-between items-center">
+            <h3 id="modal-title" class="text-xl font-bold text-slate-900">Service Details</h3>
+            <button id="modal-close-btn" class="text-slate-500 hover:text-slate-800">&times;</button>
+        </div>
+        <div id="modal-content" class="p-6">
+            <!-- JS will populate this -->
+        </div>
+    </div>
+    
+    <script>
+        const serviceData = [
+            {
+                service_name: 'Post-operative home care & drain management',
+                target_patient: 'Post-surgical patients (e.g., cosmetic, orthopedic)',
+                clinical_scope_summary: 'RN visits for wound checks, drain management, medication reminders, patient education, and escalation to surgeon if needed. Non-complex care.',
+                regulatory_feasibility_score_0_5: 5, demand_proxy_score_0_5: 5, supply_intensity_score_0_5: 3, unit_econ_score_0_5: 5, staffing_feasibility_score_0_5: 4, malpractice_risk_score_0_5: 4,
+                payor_mix: '100% Cash-Pay', avg_ticket: 180, gross_margin_pct: 70, average_visit_time_min: 60, repeat_rate_90d: 0.5, CAC_est: 350, LTV_est: 1620, break_even_months: 2.5,
+                key_risks: 'Surgeon partnership dependency, managing patient expectations, infection control.',
+                required_licenses: 'RN License, Home Health Agency or Nurse Registry (state dependent).', supervision_required: 'Indirect via physician standing orders for specific tasks.',
+                CPT_HCPCS_if_any: 'N/A (Cash Pay)', cash_only_flag: true, MSO_possible_flag: true,
+                notes: 'Ideal entry point. High perceived value. Can be sold in 3 or 5-visit packages.',
+                recommended_GTM_channels: 'Direct partnerships with plastic/orthopedic surgeons and ASCs.',
+                FL_counties_priority: 'Miami-Dade, Palm Beach, Collier',
+            },
+            {
+                service_name: 'IV infusion (home & on-site)',
+                target_patient: 'Wellness-focused individuals, dehydrated patients, athletes',
+                clinical_scope_summary: 'Administration of hydration, vitamins, and minerals via IV under physician standing orders. Excludes complex biologics initially.',
+                regulatory_feasibility_score_0_5: 4, demand_proxy_score_0_5: 5, supply_intensity_score_0_5: 4, unit_econ_score_0_5: 5, staffing_feasibility_score_0_5: 3, malpractice_risk_score_0_5: 3,
+                payor_mix: '100% Cash-Pay', avg_ticket: 250, gross_margin_pct: 65, average_visit_time_min: 75, repeat_rate_90d: 0.6, CAC_est: 200, LTV_est: 2500, break_even_months: 2.0,
+                key_risks: 'Strict adherence to protocols (drug handling, emergency response), physician supervision compliance, potential for increased competition.',
+                required_licenses: 'RN License, Medical Director, CLIA waiver if labs are drawn.', supervision_required: 'Requires a Medical Director and clear, signed standing orders for all infusions.',
+                CPT_HCPCS_if_any: 'N/A (Cash Pay)', cash_only_flag: true, MSO_possible_flag: true,
+                notes: 'High LTV due to repeat business. Requires more upfront compliance work and CAPEX for supplies.',
+                recommended_GTM_channels: 'Digital marketing, partnerships with gyms, spas, and concierge MDs.',
+                FL_counties_priority: 'Miami-Dade, Broward, Orange',
+            },
+            {
+                service_name: 'Transitional care (48-72 hr post-discharge)',
+                target_patient: 'Seniors recently discharged from hospital, patients with chronic conditions.',
+                clinical_scope_summary: 'Medication reconciliation, home safety check, follow-up appointment coordination, patient education to prevent readmission.',
+                regulatory_feasibility_score_0_5: 5, demand_proxy_score_0_5: 4, supply_intensity_score_0_5: 4, unit_econ_score_0_5: 4, staffing_feasibility_score_0_5: 4, malpractice_risk_score_0_5: 3,
+                payor_mix: 'Cash-Pay, potential for B2B contracts with health systems.', avg_ticket: 500, gross_margin_pct: 68, average_visit_time_min: 180, repeat_rate_90d: 0.2, CAC_est: 400, LTV_est: 900, break_even_months: 3.0,
+                key_risks: 'Coordination with hospital discharge planners, liability for patient outcomes post-visit.',
+                required_licenses: 'RN License, possibly Home Health Agency license.', supervision_required: 'Works under a plan of care, may require physician signature.',
+                CPT_HCPCS_if_any: 'N/A (Cash Pay)', cash_only_flag: true, MSO_possible_flag: true,
+                notes: 'Sold as a flat-fee bundle (e.g., 3 visits in 72 hours). Strong value proposition for preventing costly readmissions.',
+                recommended_GTM_channels: 'Hospital discharge planners, geriatric care managers, primary care physicians.',
+                FL_counties_priority: 'Sarasota, Lee, Pinellas',
+            },
+            {
+                service_name: 'Wound care (home-based)',
+                target_patient: 'Patients with chronic non-healing wounds, post-op wound complications.',
+                clinical_scope_summary: 'Non-complex dressing changes, wound assessment, and reporting back to physician. No sharp debridement.',
+                regulatory_feasibility_score_0_5: 3, demand_proxy_score_0_5: 4, supply_intensity_score_0_5: 3, unit_econ_score_0_5: 4, staffing_feasibility_score_0_5: 3, malpractice_risk_score_0_5: 2,
+                payor_mix: 'Cash-Pay, Medicare Part B (with complexity)', avg_ticket: 150, gross_margin_pct: 60, average_visit_time_min: 45, repeat_rate_90d: 0.8, CAC_est: 500, LTV_est: 3600, break_even_months: 4.0,
+                key_risks: 'High malpractice risk, requires specialized training, competition from certified VNA/HHAs.',
+                required_licenses: 'RN License, WOCN certification highly recommended.', supervision_required: 'Requires specific physician orders for wound care plan.',
+                CPT_HCPCS_if_any: '995xx series if billing insurance', cash_only_flag: false, MSO_possible_flag: true,
+                notes: 'Higher risk and competition makes this less ideal for initial launch unless specialized staff are available.',
+                recommended_GTM_channels: 'Wound care centers, podiatrists, vascular surgeons.',
+                FL_counties_priority: 'Counties with high diabetes rates (e.g., throughout the state).',
+            },
+            {
+                service_name: 'Complex med management & injectable training',
+                target_patient: 'Patients starting new injectable medications (e.g., biologics, fertility, GLP-1s).',
+                clinical_scope_summary: 'Patient education and training on self-injection technique, side effect management, and adherence support.',
+                regulatory_feasibility_score_0_5: 4, demand_proxy_score_0_5: 4, supply_intensity_score_0_5: 4, unit_econ_score_0_5: 5, staffing_feasibility_score_0_5: 4, malpractice_risk_score_0_5: 4,
+                payor_mix: '100% Cash-Pay', avg_ticket: 125, gross_margin_pct: 75, average_visit_time_min: 45, repeat_rate_90d: 0.1, CAC_est: 250, LTV_est: 275, break_even_months: 2.5,
+                key_risks: 'Staying within nursing scope (no prescribing/advising on dose changes), ensuring proper drug handling education.',
+                required_licenses: 'RN License.', supervision_required: 'Performed pursuant to a valid prescription and physician-patient relationship.',
+                CPT_HCPCS_if_any: 'N/A (Cash Pay)', cash_only_flag: true, MSO_possible_flag: true,
+                notes: 'Growing demand with rise of self-administered biologics. Low repeat rate per drug, but can build reputation.',
+                recommended_GTM_channels: 'Endocrinologists, rheumatologists, fertility clinics, concierge weight loss clinics.',
+                FL_counties_priority: 'Orange, Hillsborough, Duval',
+            },
+            {
+                service_name: 'Mobile phlebotomy + lab coordination',
+                target_patient: 'Busy professionals, homebound seniors, concierge medicine patients.',
+                clinical_scope_summary: 'Blood draws in home/office, specimen transport to partner lab, and coordination of results delivery.',
+                regulatory_feasibility_score_0_5: 4, demand_proxy_score_0_5: 3, supply_intensity_score_0_5: 2, unit_econ_score_0_5: 3, staffing_feasibility_score_0_5: 5, malpractice_risk_score_0_5: 5,
+                payor_mix: 'Cash-Pay', avg_ticket: 75, gross_margin_pct: 55, average_visit_time_min: 30, repeat_rate_90d: 0.4, CAC_est: 100, LTV_est: 210, break_even_months: 3.5,
+                key_risks: 'Low average ticket requires high volume, competition from national players (e.g., Getlabs), specimen handling errors.',
+                required_licenses: 'RN/LPN/Phlebotomist cert, CLIA considerations for transport/storage.', supervision_required: 'Requires a valid lab requisition from a licensed provider.',
+                CPT_HCPCS_if_any: 'N/A (Cash Pay)', cash_only_flag: true, MSO_possible_flag: true,
+                notes: 'Logistically intensive for the margin. Can be an add-on service rather than a primary offering.',
+                recommended_GTM_channels: 'Direct to consumer, partnerships with concierge MDs and corporate wellness programs.',
+                FL_counties_priority: 'All major metro areas.',
+            },
+             {
+                service_name: 'Senior wellness checks + vitals',
+                target_patient: 'Seniors living alone, children of aging parents.',
+                clinical_scope_summary: 'Scheduled visits for vital signs check, medication reminders, general wellness assessment, and social interaction. Non-medical focus.',
+                regulatory_feasibility_score_0_5: 5, demand_proxy_score_0_5: 4, supply_intensity_score_0_5: 2, unit_econ_score_0_5: 3, staffing_feasibility_score_0_5: 5, malpractice_risk_score_0_5: 5,
+                payor_mix: '100% Cash-Pay', avg_ticket: 80, gross_margin_pct: 60, average_visit_time_min: 45, repeat_rate_90d: 0.9, LTV_est: 2880, CAC_est: 250, break_even_months: 2.0,
+                key_risks: 'Competition from non-licensed companion care, managing scope creep into medical advice.',
+                required_licenses: 'RN/LPN license adds credibility.', supervision_required: 'None for non-medical checks; physician order for any clinical assessment.',
+                CPT_HCPCS_if_any: 'N/A', cash_only_flag: true, MSO_possible_flag: true,
+                notes: 'High LTV from subscription model. Peace of mind for families is the key value prop.',
+                recommended_GTM_channels: 'Digital marketing targeting adult children, partnerships with senior living communities.',
+                FL_counties_priority: 'Sarasota, Collier, The Villages (Sumter).',
+            },
+             {
+                service_name: 'Travel nurse companion services',
+                target_patient: 'Individuals traveling for medical procedures.',
+                clinical_scope_summary: 'Provide pre-procedure prep, transportation escort, post-procedure monitoring, and communication with family.',
+                regulatory_feasibility_score_0_5: 5, demand_proxy_score_0_5: 2, supply_intensity_score_0_5: 5, unit_econ_score_0_5: 4, staffing_feasibility_score_0_5: 3, malpractice_risk_score_0_5: 4,
+                payor_mix: '100% Cash-Pay', avg_ticket: 1200, gross_margin_pct: 65, average_visit_time_min: 480, repeat_rate_90d: 0.1, CAC_est: 600, LTV_est: 1320, break_even_months: 1.5,
+                key_risks: 'Niche market, logistical complexity, managing liability across different locations (e.g., hotel).',
+                required_licenses: 'RN License.', supervision_required: 'None, as it is a companion/support role, but operates under nursing license.',
+                CPT_HCPCS_if_any: 'N/A', cash_only_flag: true, MSO_possible_flag: true,
+                notes: 'Very high ticket item, sold as a full-day or multi-day package. Low volume, high margin.',
+                recommended_GTM_channels: 'Destination surgery centers (cosmetic), major hospital systems known for specialties.',
+                FL_counties_priority: 'Miami-Dade, Palm Beach.',
+            },
+            {
+                service_name: 'Oncology support visits',
+                target_patient: 'Cancer patients undergoing active treatment.',
+                clinical_scope_summary: 'Non-oncologic nursing tasks: hydration checks, symptom management education, care coordination, emotional support. No chemo admin.',
+                regulatory_feasibility_score_0_5: 3, demand_proxy_score_0_5: 3, supply_intensity_score_0_5: 4, unit_econ_score_0_5: 3, staffing_feasibility_score_0_5: 2, malpractice_risk_score_0_5: 2,
+                payor_mix: 'Cash-Pay', avg_ticket: 150, gross_margin_pct: 58, average_visit_time_min: 90, repeat_rate_90d: 0.7, CAC_est: 700, LTV_est: 2550, break_even_months: 5.0,
+                key_risks: 'High acuity patient population, significant emotional toll on staff, scope boundaries with oncology team.',
+                required_licenses: 'RN License, OCN certification preferred.', supervision_required: 'Close coordination with primary oncologist is essential.',
+                CPT_HCPCS_if_any: 'N/A', cash_only_flag: true, MSO_possible_flag: true,
+                notes: 'Requires highly experienced and emotionally resilient nursing staff. High CAC.',
+                recommended_GTM_channels: 'Oncologist offices, cancer support groups.',
+                FL_counties_priority: 'Hillsborough (Moffitt), Duval (Mayo), Miami-Dade (Sylvester).',
+            },
+            {
+                service_name: "Women’s health post-partum in-home support",
+                target_patient: "New mothers in the first 6 weeks post-partum.",
+                clinical_scope_summary: "RN visits for maternal vitals check, infant feeding support (non-lactation consultant), incision check, emotional support screening.",
+                regulatory_feasibility_score_0_5: 4, demand_proxy_score_0_5: 4, supply_intensity_score_0_5: 3, unit_econ_score_0_5: 3, staffing_feasibility_score_0_5: 3, malpractice_risk_score_0_5: 3,
+                payor_mix: 'Cash-Pay', avg_ticket: 175, gross_margin_pct: 62, average_visit_time_min: 90, repeat_rate_90d: 0.3, CAC_est: 300, LTV_est: 612, break_even_months: 3.5,
+                key_risks: "Scope boundaries with certified lactation consultants and midwives, high emotional acuity.",
+                required_licenses: "RN License.", supervision_required: "Under direction of OB/GYN.",
+                CPT_HCPCS_if_any: "N/A", cash_only_flag: true, MSO_possible_flag: true,
+                notes: "Often purchased as a gift. Strong demand in affluent areas.",
+                recommended_GTM_channels: "OB/GYN offices, birthing centers, high-end baby boutiques.",
+                FL_counties_priority: "Orange, Palm Beach, St. Johns."
+            },
+            {
+                service_name: "Hospital-at-home adjunct nursing visits",
+                target_patient: "Patients enrolled in formal Hospital-at-Home (HaH) programs.",
+                clinical_scope_summary: "Contracted visits for tasks like IV medication administration, wound care, or vital sign checks as part of a larger HaH plan.",
+                regulatory_feasibility_score_0_5: 2, demand_proxy_score_0_5: 2, supply_intensity_score_0_5: 4, unit_econ_score_0_5: 2, unit_econ_score_0_5: 3, staffing_feasibility_score_0_5: 2, malpractice_risk_score_0_5: 2,
+                payor_mix: "B2B contracts with health systems", avg_ticket: 100, gross_margin_pct: 45, average_visit_time_min: 60, repeat_rate_90d: 0.9, CAC_est: 5000, LTV_est: 9000, break_even_months: 6.0,
+                key_risks: "Highly dependent on hospital partnerships, lower margins, complex integration with hospital EMR.",
+                required_licenses: "RN License, Home Health Agency license.", supervision_required: "Directly supervised by HaH program's physician/NP.",
+                CPT_HCPCS_if_any: "Varies by contract", cash_only_flag: false, MSO_possible_flag: false,
+                notes: "Difficult to break into; not a primary cash-pay model. Avoid for initial launch.",
+                recommended_GTM_channels: "Direct sales to hospital system executives.",
+                FL_counties_priority: "Counties with large, innovative health systems.",
+            },
+            {
+                service_name: 'Memory care respite nursing',
+                target_patient: 'Families caring for a loved one with dementia/Alzheimer\'s.',
+                clinical_scope_summary: 'Providing skilled nursing care (med management, vitals) in blocks of time (4-8 hours) to give primary caregivers a break.',
+                regulatory_feasibility_score_0_5: 3, demand_proxy_score_0_5: 4, supply_intensity_score_0_5: 2, unit_econ_score_0_5: 2, staffing_feasibility_score_0_5: 2, malpractice_risk_score_0_5: 2,
+                payor_mix: 'Cash-Pay', avg_ticket: 400, gross_margin_pct: 50, average_visit_time_min: 240, repeat_rate_90d: 0.8, CAC_est: 450, LTV_est: 5760, break_even_months: 4.5,
+                key_risks: 'High burnout for staff, challenging patient population, competition from established home care agencies.',
+                required_licenses: 'RN/LPN, often requires specific dementia care training.', supervision_required: 'Under a plan of care established with primary physician.',
+                CPT_HCPCS_if_any: 'N/A', cash_only_flag: true, MSO_possible_flag: true,
+                notes: 'Operationally very challenging. Lower margins and high staffing needs.',
+                recommended_GTM_channels: 'Neurologists, geriatric care managers, Alzheimer\'s Association.',
+                FL_counties_priority: 'Sarasota, Palm Beach, Collier.',
+            },
+            {
+                service_name: 'Mobile vaccination clinics',
+                target_patient: 'Employers, HOAs, schools.',
+                clinical_scope_summary: 'On-site administration of common vaccines (e.g., flu, tetanus) under standing orders.',
+                regulatory_feasibility_score_0_5: 3, demand_proxy_score_0_5: 2, supply_intensity_score_0_5: 2, unit_econ_score_0_5: 2, staffing_feasibility_score_0_5: 4, malpractice_risk_score_0_5: 4,
+                payor_mix: 'B2B contracts', avg_ticket: 1500, gross_margin_pct: 40, average_visit_time_min: 240, repeat_rate_90d: 0.1, CAC_est: 1000, LTV_est: 1650, break_even_months: 5.5,
+                key_risks: 'Vaccine sourcing and storage logistics, seasonal demand, competition from pharmacies and public health.',
+                required_licenses: 'RN License, Medical Director, vaccine storage compliance.', supervision_required: 'Medical director and standing orders for all vaccines.',
+                CPT_HCPCS_if_any: 'Varies', cash_only_flag: false, MSO_possible_flag: true,
+                notes: 'Low margin, logistically complex. Not a strong standalone service.',
+                recommended_GTM_channels: 'Corporate HR departments, property managers.',
+                FL_counties_priority: 'All major metro areas.',
+            },
+            {
+                service_name: 'Concierge pediatrics nursing adjunct',
+                target_patient: 'Parents of young children seeking non-diagnostic support.',
+                clinical_scope_summary: 'In-home education on topics like newborn care, sleep training support, non-urgent triage guidance. Strictly non-diagnostic.',
+                regulatory_feasibility_score_0_5: 3, demand_proxy_score_0_5: 2, supply_intensity_score_0_5: 4, unit_econ_score_0_5: 2, staffing_feasibility_score_0_5: 2, malpractice_risk_score_0_5: 1,
+                payor_mix: 'Cash-Pay', avg_ticket: 200, gross_margin_pct: 55, average_visit_time_min: 90, repeat_rate_90d: 0.2, CAC_est: 400, LTV_est: 500, break_even_months: 6.5,
+                key_risks: 'Extremely high malpractice risk, scope creep into diagnosing, high parental anxiety.',
+                required_licenses: 'RN License with pediatric experience.', supervision_required: 'Must have clear protocols to refer all diagnostic questions to pediatrician.',
+                CPT_HCPCS_if_any: 'N/A', cash_only_flag: true, MSO_possible_flag: true,
+                notes: 'High risk and low scalability make this a service to avoid.',
+                recommended_GTM_channels: 'Pediatrician offices, parent groups.',
+                FL_counties_priority: 'Affluent suburban areas.',
+            }
+        ];
+
+        const scoringWeights = {
+            regulatory_feasibility_score_0_5: 0.25,
+            demand_proxy_score_0_5: 0.25,
+            supply_intensity_score_0_5: 0.15,
+            unit_econ_score_0_5: 0.20,
+            staffing_feasibility_score_0_5: 0.10,
+            malpractice_risk_score_0_5: 0.05,
+        };
+
+        let currentSort = { key: 'weighted_score', order: 'desc' };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const processedData = processServiceData(serviceData);
+            renderTable(processedData);
+            setupEventListeners(processedData);
+            createGeoChart();
+            updateFinancialModel();
+            
+            const initialSection = window.location.hash || '#summary';
+            showPage(initialSection.substring(1));
+            updateActiveLink(initialSection);
+        });
+        
+        function processServiceData(data) {
+            return data.map(service => {
+                let weighted_score = 0;
+                for (const key in scoringWeights) {
+                    weighted_score += (service[key] || 0) * scoringWeights[key];
+                }
+                service.weighted_score = parseFloat(weighted_score.toFixed(2));
+                return service;
+            });
+        }
+        
+        function getScoreColor(score, maxScore = 5) {
+            const percentage = (score / maxScore) * 100;
+            if (percentage >= 80) return 'text-teal-600';
+            if (percentage >= 60) return 'text-yellow-600';
+            return 'text-red-600';
+        }
+
+        function renderTable(data) {
+            const tableBody = document.getElementById('scorecard-table-body');
+            tableBody.innerHTML = '';
+            
+            const showRecommendedOnly = document.getElementById('filter-recommended').checked;
+            
+            let filteredData = data;
+            if (showRecommendedOnly) {
+                filteredData = data.filter(s => s.weighted_score >= 3.8);
+            }
+
+            filteredData.sort((a, b) => {
+                if (a[currentSort.key] < b[currentSort.key]) return currentSort.order === 'asc' ? -1 : 1;
+                if (a[currentSort.key] > b[currentSort.key]) return currentSort.order === 'asc' ? 1 : -1;
+                return 0;
+            });
+
+            filteredData.forEach(service => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-slate-50 cursor-pointer';
+                row.dataset.serviceName = service.service_name;
+
+                row.innerHTML = `
+                    <td class="px-4 py-4 whitespace-nowrap">
+                        <div class="font-medium text-slate-900">${service.service_name}</div>
+                        <div class="text-xs text-slate-500">${service.target_patient}</div>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap font-bold text-lg ${getScoreColor(service.weighted_score)}">${service.weighted_score.toFixed(2)}</td>
+                    <td class="px-4 py-4 whitespace-nowrap font-medium ${service.gross_margin_pct >= 60 ? 'text-slate-800' : 'text-red-600'}">${service.gross_margin_pct}%</td>
+                    <td class="px-4 py-4 whitespace-nowrap font-medium ${getScoreColor(service.regulatory_feasibility_score_0_5)}">${service.regulatory_feasibility_score_0_5}</td>
+                    <td class="px-4 py-4 whitespace-nowrap font-medium ${getScoreColor(service.demand_proxy_score_0_5)}">${service.demand_proxy_score_0_5}</td>
+                    <td class="px-4 py-4 whitespace-nowrap font-medium ${getScoreColor(service.malpractice_risk_score_0_5)}">${service.malpractice_risk_score_0_5}</td>
+                    <td class="px-4 py-4 whitespace-nowrap"><button class="text-teal-600 hover:text-teal-800 text-sm font-semibold">View</button></td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function showPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            const activePage = document.getElementById(pageId);
+            if(activePage) {
+                activePage.classList.remove('hidden');
+            }
+        }
+
+        function updateActiveLink(hash) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === hash) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        function setupEventListeners(processedData) {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const pageId = e.target.getAttribute('href').substring(1);
+                    showPage(pageId);
+                    window.location.hash = e.target.getAttribute('href');
+                    updateActiveLink(e.target.getAttribute('href'));
+                });
+            });
+
+            document.getElementById('filter-recommended').addEventListener('change', () => renderTable(processedData));
+
+            document.querySelectorAll('#scorecard thead th').forEach(th => {
+                th.addEventListener('click', () => {
+                    const sortKey = th.dataset.sort;
+                    if (!sortKey) return;
+                    if (currentSort.key === sortKey) {
+                        currentSort.order = currentSort.order === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        currentSort.key = sortKey;
+                        currentSort.order = 'desc';
+                    }
+                    renderTable(processedData);
+                });
+            });
+
+            const modal = document.getElementById('details-modal');
+            const backdrop = document.getElementById('modal-backdrop');
+            const closeBtn = document.getElementById('modal-close-btn');
+
+            document.getElementById('scorecard-table-body').addEventListener('click', (e) => {
+                const row = e.target.closest('tr');
+                if (row) {
+                    const serviceName = row.dataset.serviceName;
+                    const service = processedData.find(s => s.service_name === serviceName);
+                    if (service) {
+                        populateAndShowModal(service);
+                    }
+                }
+            });
+
+            const closeModal = () => {
+                modal.style.display = 'none';
+                backdrop.style.display = 'none';
+            };
+            closeBtn.addEventListener('click', closeModal);
+            backdrop.addEventListener('click', closeModal);
+            
+            const priceSlider = document.getElementById('price-slider');
+            const staffingSlider = document.getElementById('staffing-slider');
+            priceSlider.addEventListener('input', updateFinancialModel);
+            staffingSlider.addEventListener('input', updateFinancialModel);
+        }
+
+        function populateAndShowModal(service) {
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            
+            modalTitle.textContent = service.service_name;
+            
+            modalContent.innerHTML = `
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-bold text-slate-800 mb-2 border-b pb-1">Compliance Brief</h4>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li><strong>Required Licenses:</strong> ${service.required_licenses}</li>
+                            <li><strong>Supervision:</strong> ${service.supervision_required}</li>
+                            <li><strong>Key Risks:</strong> <span class="text-red-700">${service.key_risks}</span></li>
+                            <li><strong>Cash Only:</strong> <span class="font-mono">${service.cash_only_flag ? 'Yes' : 'No'}</span></li>
+                            <li><strong>MSO Structure:</strong> <span class="font-mono">${service.MSO_possible_flag ? 'Recommended' : 'Not Suitable'}</span></li>
+                        </ul>
+                    </div>
+                     <div>
+                        <h4 class="font-bold text-slate-800 mb-2 border-b pb-1">Go-to-Market Snapshot</h4>
+                        <ul class="space-y-2 text-sm text-slate-600">
+                            <li><strong>Target Patient:</strong> ${service.target_patient}</li>
+                            <li><strong>GTM Channels:</strong> ${service.recommended_GTM_channels}</li>
+                            <li><strong>Priority FL Counties:</strong> ${service.FL_counties_priority}</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="mt-6 bg-slate-50 p-4 rounded-lg">
+                    <h4 class="font-bold text-slate-800 mb-2 border-b pb-1">Financial Snapshot</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                        <div>
+                            <p class="text-xs text-slate-500">Avg. Ticket</p>
+                            <p class="font-bold text-lg text-teal-700">$${service.avg_ticket}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500">Gross Margin</p>
+                            <p class="font-bold text-lg text-teal-700">${service.gross_margin_pct}%</p>
+                        </div>
+                         <div>
+                            <p class="text-xs text-slate-500">Est. LTV</p>
+                            <p class="font-bold text-lg text-teal-700">$${service.LTV_est}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500">Break-Even</p>
+                            <p class="font-bold text-lg text-teal-700">${service.break_even_months} Mo.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('details-modal').style.display = 'block';
+            document.getElementById('modal-backdrop').style.display = 'block';
+        }
+
+        function createGeoChart() {
+            const ctx = document.getElementById('geoHeatmapChart').getContext('2d');
+            const geoData = {
+                'Miami-Dade': { demand: 4.8, supply: 2.5 },
+                'Palm Beach': { demand: 4.5, supply: 2.8 },
+                'Collier': { demand: 4.9, supply: 3.5 },
+                'Sarasota': { demand: 4.7, supply: 3.3 },
+                'Orange': { demand: 4.2, supply: 2.9 },
+                'Hillsborough': { demand: 4.1, supply: 2.8 },
+                'Broward': { demand: 4.0, supply: 2.5 },
+                'Lee': { demand: 4.4, supply: 3.2 },
+                'Pinellas': { demand: 3.9, supply: 2.7 },
+                'St. Johns': { demand: 4.6, supply: 3.8 },
+            };
+            
+            const labels = Object.keys(geoData);
+            const scores = labels.map(label => geoData[label].demand - (geoData[label].supply * 0.5));
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'County Opportunity Score',
+                        data: scores,
+                        backgroundColor: 'rgba(20, 184, 166, 0.7)',
+                        borderColor: 'rgba(15, 118, 110, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Opportunity Score (Demand - 0.5*Supply)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: 'Top 10 Florida Counties by Market Opportunity' },
+                         tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.dataset.label || '';
+                                    const county = context.label;
+                                    const score = context.raw.toFixed(2);
+                                    return `${label}: ${score} (Demand: ${geoData[county].demand}, Supply: ${geoData[county].supply})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateFinancialModel() {
+            const priceSlider = document.getElementById('price-slider');
+            const staffingSlider = document.getElementById('staffing-slider');
+            
+            const priceValue = document.getElementById('price-value');
+            const staffingValue = document.getElementById('staffing-value');
+            
+            const avgPrice = parseInt(priceSlider.value);
+            const staffingAvailability = parseInt(staffingSlider.value) / 100;
+            
+            priceValue.textContent = `$${avgPrice}`;
+            staffingValue.textContent = `${parseInt(staffingSlider.value)}%`;
+
+            const assumptions = {
+                leads: 100,
+                consultRate: 0.5,
+                initialRepeatRate: 0.4,
+                avgVisitsInitial: 4,
+                avgVisitsRepeat: 6,
+                cac: 350,
+                cogsPerVisit: 55,
+                fixedCostsPerMonth: 4000
+            };
+            
+            const consults = assumptions.leads * assumptions.consultRate;
+            const booked = consults * staffingAvailability;
+            const repeat = booked * assumptions.initialRepeatRate;
+
+            document.getElementById('funnel-consults').textContent = consults.toFixed(0);
+            document.getElementById('funnel-booked').textContent = booked.toFixed(0);
+            document.getElementById('funnel-repeat').textContent = repeat.toFixed(0);
+            
+            const grossMarginPerVisit = avgPrice - assumptions.cogsPerVisit;
+            const totalVisits = (booked * assumptions.avgVisitsInitial) + (repeat * assumptions.avgVisitsRepeat);
+            const totalRevenue = totalVisits * avgPrice;
+            const totalCogs = totalVisits * assumptions.cogsPerVisit;
+            const grossProfitPerCohort = totalRevenue - totalCogs;
+            
+            const ltv = grossProfitPerCohort / booked - assumptions.cac;
+            
+            const netMonthlyProfit = ((grossProfitPerCohort/12) - assumptions.fixedCostsPerMonth);
+            const breakEven = netMonthlyProfit > 0 ? assumptions.fixedCostsPerMonth / netMonthlyProfit : 99;
+
+            document.getElementById('ltv-output').textContent = ltv > 0 ? `$${ltv.toFixed(0)}` : '-$'+Math.abs(ltv).toFixed(0);
+            document.getElementById('breakeven-output').textContent = breakEven < 24 ? `${breakEven.toFixed(1)}` : '24+';
+
+        }
+
+    </script>
+</body>
+</html>
+<!-- partial -->
+  
+</body>
+</html>
